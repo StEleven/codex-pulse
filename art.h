@@ -273,11 +273,35 @@ struct Panel : Canvas{
         if(locked){line(333,19,341,27,sub,1.5f);line(333,27,341,19,sub,1.5f);}
         else{dot(338,23,3,muted);line(338,23,338,29,muted,1.4f);}
         if(tab==1)stepsPage();else if(tab==2)trends();else overview();
+        drawTabs();
+    }
+    void drawTabs(){
         line(16,467,346,467,edge);
+        // Keep the outlines fixed across selections. Grid-fitting separate text
+        // runs at fractional DPI can shift individual glyphs by a device pixel.
         const wchar_t* labels[]={L"会话概览",L"本轮明细",L"趋势与额度"};
+        FontFamily family(L"Microsoft YaHei UI");
         for(int i=0;i<3;i++){
-            float x=16.f+111*i;if(tab==i)box(x,475,106,27,8,pale);
-            text(x,488.5f,106,labels[i],tab==i?blue:sub,11.6f,tab==i,1);
+            const bool active=tab==i;
+            const float x=16.f+111*i,cy=475.f+27.f/2;
+            if(active)box(x,475,106,27,8,pale);
+            GraphicsPath glyphs;
+            RectF inkBounds;
+            if(glyphs.AddString(labels[i],-1,&family,FontStyleRegular,12.f,PointF(0,0),
+                                StringFormat::GenericTypographic())!=Ok||
+               glyphs.GetBounds(&inkBounds)!=Ok||inkBounds.Width<=0){
+                text(x,cy,106,labels[i],active?blue:sub,12.f,false,1);
+                continue;
+            }
+            Matrix shift;
+            shift.Translate(x+53-inkBounds.X-inkBounds.Width/2,cy-inkBounds.Y-inkBounds.Height/2);
+            glyphs.Transform(&shift);
+            SolidBrush fill(rgb(active?blue:sub));
+            g.FillPath(&fill,&glyphs);
+            if(active){
+                Pen emphasis(rgb(blue),.28f);emphasis.SetLineJoin(LineJoinRound);
+                g.DrawPath(&emphasis,&glyphs);
+            }
         }
     }
 };

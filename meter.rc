@@ -1,8 +1,8 @@
 #include <windows.h>
 1 ICON "meter.ico"
 1 VERSIONINFO
-FILEVERSION 1,0,3,0
-PRODUCTVERSION 1,0,3,0
+FILEVERSION 1,0,4,0
+PRODUCTVERSION 1,0,4,0
 FILETYPE VFT_APP
 BEGIN
  BLOCK "StringFileInfo"
@@ -11,8 +11,8 @@ BEGIN
   BEGIN
    VALUE "FileDescription", "Codex Pulse"
    VALUE "ProductName", "Codex Pulse"
-   VALUE "FileVersion", "1.0.3"
-   VALUE "ProductVersion", "1.0.3"
+   VALUE "FileVersion", "1.0.4"
+   VALUE "ProductVersion", "1.0.4"
    VALUE "LegalCopyright", "MIT | CodexStatusbar and Antigravity Codex Theme contributors"
   END
  END

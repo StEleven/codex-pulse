@@ -249,7 +249,7 @@ int test(){
     Meter demo;
     demo.step={105410,97340,1432,412,14200};demo.in=4895630;demo.cached=4612450;demo.out=102495;demo.thinking=38638;
     demo.limit=258400;demo.speed=106.7;demo.model=L"gpt-6.3-astra";demo.turns=16;demo.calls=138;
-    demo.primary={32,300,1798461749};demo.secondary={24,10080,1799030394};demo.quotaAt=1798449200;
+    demo.primary={32,300,1798461749};demo.secondary={24,10080,1799030394};demo.quotaAt=1798449200000LL;
     demo.first=1870;demo.wall=92600;demo.active=false;
     for(int j=0;j<11;j++){Usage u{90320+1270*j,83123+1330*j,234+j*73,106+19*j,1700};
         if(j==10)u=demo.step;demo.recent.push_back(u);demo.round.add(u);demo.steps++;}
@@ -302,6 +302,26 @@ int test(){
     check(modelSelector({730,1379,1798,1439},{1476,1460,1501,1484},{1506,1451,1696,1493},UIA_ButtonControlTypeId,144));
     check(modelSelector({70,610,640,655},{400,670,416,686},{420,664,550,692},UIA_ButtonControlTypeId,96));
     checkDismissal();
+    // Exercise all three selections at the four common Windows scaling factors.
+    for(int dpi:{96,120,144,192}){
+        const float scale=dpi/96.f;
+        int w=MulDiv(panelW,dpi,96),h=MulDiv(44,dpi,96);
+        for(int selection=0;selection<3;selection++){
+            Bitmap strip(w,h,PixelFormat32bppPARGB);
+            {Graphics g(&strip);g.Clear(rgb(0xffffff));g.ScaleTransform(scale,scale);
+             g.TranslateTransform(0,-466);Panel(g,false,demo,selection,0,0).drawTabs();}
+            for(int i=0;i<3;i++){
+                int first=h,last=-1;
+                for(int x=MulDiv(16+111*i,dpi,96);x<MulDiv(122+111*i,dpi,96);x++)
+                    for(int y=MulDiv(8,dpi,96);y<MulDiv(37,dpi,96);y++){
+                        Color pixel;strip.GetPixel(x,y,&pixel);
+                        if(pixel.GetR()<192){first=std::min(first,y);last=std::max(last,y);}
+                    }
+                check(first<last&&std::abs((first+last+1)/2.f-22.5f*scale)<=1.0f);
+            }
+            if(dpi==144&&selection==0)strip.Save(L"bin\\Tabs144.png",&png);
+        }
+    }
     o<<checks<<" checks, "<<failed<<" failed\n";
     return failed?1:0;
 }
