@@ -1,0 +1,10 @@
+/bin/
+.vs/
+*.user
+*.pdb
+*.obj
+*.ini
+*.sqlite*
+*.log
+*.jsonl
+!fixtures/fixture-*.jsonl
